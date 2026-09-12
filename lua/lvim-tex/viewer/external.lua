@@ -94,8 +94,9 @@ function M.is_alive(name, pdf)
     if not handle then
         return false
     end
-    -- `is_closing` is the only cheap liveness question a SystemObj answers; the exit callback above
-    -- removes the entry, so a stale one only exists for the instant between exit and schedule.
+    -- The entry itself is the liveness answer: the exit callback above removes it, so a stale one
+    -- only exists for the instant between exit and schedule. Reading `pid` only confirms the entry
+    -- is a real SystemObj (a userdata that has been closed raises).
     local alive = pcall(function()
         return handle.pid
     end)
