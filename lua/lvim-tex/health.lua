@@ -175,13 +175,17 @@ local function check_project(health)
         return
     end
     health.info(("root: %s"):format(root))
-    local magic = root_mod.magic(api.nvim_buf_get_name(buf))
+    local file = fn.fnamemodify(api.nvim_buf_get_name(buf), ":p")
+    local magic = root_mod.magic(file)
     if magic.root then
         health.info(("magic root directive: %s"):format(magic.root))
     end
     if magic.program then
-        local engine = root_mod.engine(root)
-        local builder = root_mod.program(root)
+        -- The directive was read from THIS file, so it is resolved the way the build resolves it — this
+        -- file first, then the root. Asking the root alone reported a subfile's own `program` directive
+        -- as unknown whenever the root carried none.
+        local engine = root_mod.engine_for(root, file)
+        local builder = root_mod.program_for(root, file)
         if engine then
             health.info(("magic program directive: %s (passed to %s as an engine flag)"):format(engine, config.builder))
         elseif builder then
