@@ -309,7 +309,10 @@ function M.open(buf)
         on_open = function()
             -- A build finishing while the panel is up refreshes it in place, through the SAME event
             -- every other consumer listens to — no polling, and no second source of truth.
+            -- One autocmd per panel: a cleared group, so reopening does not add another that only
+            -- dies at the next build (when the `live()` check would have dropped it).
             api.nvim_create_autocmd("User", {
+                group = api.nvim_create_augroup("LvimTexPanel", { clear = true }),
                 pattern = "LvimTexBuildDone",
                 desc = "lvim-tex: refresh the build panel",
                 callback = function()
