@@ -787,7 +787,9 @@ function M.setup(opts)
                     count = { "file", "selection" },
                     imaps = { "toggle", "on", "off" },
                 }
-                return ARGS[words[2]] or {}
+                return vim.tbl_filter(function(value)
+                    return value:find(arg, 1, true) == 1
+                end, ARGS[words[2]] or {})
             end
             local names = vim.tbl_keys(COMMANDS)
             table.sort(names)
