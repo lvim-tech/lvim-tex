@@ -31,12 +31,16 @@ local function requested_at(target, package)
     if not ok or type(lines) ~= "table" then
         return nil
     end
-    local pattern = "\\%a*[Pp]ackage%s*%b[]?%s*{[^}]*" .. vim.pesc(package)
+    -- Two shapes: with an option list (`\usepackage[opt]{…}`) and without. The bracket group is spelled
+    -- out as `%[[^%]]*%]` — a `%b[]` cannot take a quantifier in a Lua pattern (the `?` after it is a
+    -- LITERAL question mark), which silently matched no option-carrying line at all.
+    local with_opts = "\\%a*[Pp]ackage%s*%[[^%]]*%]%s*{[^}]*" .. vim.pesc(package)
+    local without = "\\%a*[Pp]ackage%s*{[^}]*" .. vim.pesc(package)
     for i, line in ipairs(lines) do
         -- `\usepackage{a,fontspec,b}` and `\RequirePackage[opt]{fontspec}` both count; a commented
         -- line does not.
         local code = line:match("^([^%%]*)") or ""
-        if code:find(pattern) or code:find("\\%a*[Pp]ackage%s*{[^}]*" .. vim.pesc(package)) then
+        if code:find(with_opts) or code:find(without) then
             return { file = target, lnum = i }
         end
     end
