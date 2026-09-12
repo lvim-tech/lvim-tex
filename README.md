@@ -8,11 +8,11 @@ the grammars and the snippet engine are already owned by the other lvim-tech lay
 concentrates on the document itself — **which file IS the document**, how it is built, what its log
 means, and where a position in the PDF maps back to in the source.
 
-> **Status.** Phases 1-4: the project model, builds (one-shot and a save-driven loop), the log →
-> diagnostics pipeline, the build panel, the viewer layer with the PDF page as its default viewer, and
-> SyncTeX in both directions with the external viewers. The TOC panel, the editing operators, conceal
-> and the maths abbreviations land in the phases after them. Everything documented below is implemented and proven;
-> nothing is described that does not work yet.
+> **Status.** The project model, builds (one-shot and a save-driven loop), the log → diagnostics
+> pipeline, the build panel, the viewer layer with the PDF page as its default viewer, SyncTeX in both
+> directions with the external viewers, the TOC panel, the finders, the editing operators, text objects
+> and motions, conceal, the maths abbreviations and the snippet collection. Everything documented below
+> is implemented and proven; nothing is described that does not work yet.
 
 ## What it does today
 
@@ -917,10 +917,6 @@ require("lvim-tex").setup({
     },
 })
 ```
-
-Keys and options for features that have not landed yet (`view`, `outline`, `imaps`, the editing
-operators, …) are present so the shape is stable and does not change under you later; they take
-effect as each phase ships.
 
 ## License
 

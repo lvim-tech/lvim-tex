@@ -32,12 +32,12 @@ lvim-snippets. What no generic layer can express is the document itself: which
 file IS the document, how it is built, what its log means, and where a position
 in the PDF maps back to in the source.
 
-This release covers phases 1-4 — the project model, builds (one-shot and a
-save-driven loop), the log → diagnostics pipeline, the build panel, the viewer
-layer with the PDF page as its default viewer, and SyncTeX in both directions
-with the external viewers. The TOC panel, the editing operators, conceal and
-the maths abbreviations follow in later phases. Nothing is documented here that
-is not implemented.
+This release covers the project model, builds (one-shot and a save-driven
+loop), the log → diagnostics pipeline, the build panel, the viewer layer with
+the PDF page as its default viewer, SyncTeX in both directions with the
+external viewers, the TOC panel and the finders, the editing operators, text
+objects and motions, conceal, the maths abbreviations and the snippet
+collection. Nothing is documented here that is not implemented.
 
 ==============================================================================
 2. REQUIREMENTS                                          *lvim-tex-requirements*
@@ -497,7 +497,7 @@ addresses it by what a viewer can DO, never by which one it is:
     reload = "push"   we must tell it (our own page, over its websocket)
     reload = "none"   it cannot reload; the user re-opens it (health says so)
     status            it can show OUR build state over the last render
-    inverse           a click in it can reach the editor (a later phase)
+    inverse           a click in it can reach the editor (|lvim-tex-inverse-search|)
     forward "quiet"   it can be moved to a position WITHOUT taking the focus
     forward "raises"  moving it always presents its window
     forward false     it cannot be moved at all
@@ -759,6 +759,8 @@ bibliography is not reported as an empty bibtex entry.
 :LvimTex view           Open the PDF viewer on this project's output and
                         forward-search it to the cursor (|lvim-tex-synctex|).
 :LvimTex view close     Close it.
+:LvimTex reverse        Ask the viewer which page it shows and jump the cursor
+                        there (|lvim-tex-reverse|).
 :'<,'>LvimTex selection Compile the visual selection as a document of its own
                         (see |lvim-tex-selection|).
 :LvimTex stop           Stop this project's build.
@@ -818,12 +820,20 @@ prefix and `maplocalleader = ","`, `keys.build` reads `,ll`.
     <localleader>lg     find a \label in the project
     <localleader>lb     find a citation in the project
     gf                  jump into the include under the cursor
+                        (<C-w>f / <C-w>gf for splits)
+    %                   jump to the matching \begin/\end, delimiter or math
+                        bound (the built-in `%` elsewhere)
     <localleader>lv     open the PDF viewer and jump it to the cursor
+    <localleader>lr     reverse search: jump to what the viewer is showing
     <localleader>lL     (visual) compile the selection as a document
     <localleader>lk     stop this build
     <localleader>lK     stop every build
-    <localleader>lc     clean auxiliary files
-    <localleader>lC     clean everything
+    <localleader>lc     clean the compile target's auxiliary files
+    <localleader>lC     …and its PDF
+    <localleader>lh     clean the file in the buffer, whatever the target is
+    <localleader>lH     …and its PDF
+    <localleader>lp     clean every file the project's include graph names
+    <localleader>lP     …and their PDFs
     <localleader>le     open the quickfix list
     <localleader>ls     toggle the compile target
     <localleader>li     project info
@@ -899,11 +909,6 @@ notify          Emit |vim.notify| lines for lifecycle events.
 output_lines    Trailing raw-output lines kept per project.
 keys            `prefix` plus one suffix per action (see |lvim-tex-keymaps|).
 icons           Nerd Font glyphs; all defaults are single-width.
-
-Options for features that have not landed yet (`outline`, `imaps`, the editing
-operators, and the per-viewer tables of the viewers still to come) are already
-present so the shape does not change under you later; they take effect as each
-phase ships.
 
 ==============================================================================
 12. HEALTH                                                     *lvim-tex-health*
