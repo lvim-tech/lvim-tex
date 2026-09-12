@@ -266,8 +266,14 @@ function M.retarget(root)
     if type(mod.retarget) == "function" then
         mod.retarget(ctx, project.viewer_pdf)
     else
+        -- No in-place retarget: open the new file FIRST, and only then close the old window. The
+        -- other order left the reader with nothing when the open failed (the PDF not built yet),
+        -- and recorded the new file as shown anyway.
+        local ok = mod.open(ctx)
+        if ok == false then
+            return
+        end
         mod.close({ root = root, target = project.target, pdf = project.viewer_pdf })
-        mod.open(ctx)
     end
     project.viewer_pdf = ctx.pdf
 end
