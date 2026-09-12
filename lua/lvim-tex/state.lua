@@ -94,6 +94,7 @@ function M.reset()
     for _, p in pairs(M.projects) do
         p.graph = nil
         p.watch = nil
+        p.watch_stamp = nil
     end
 end
 

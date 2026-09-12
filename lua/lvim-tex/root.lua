@@ -120,12 +120,14 @@ local function real(path)
         return nil
     end
     local abs = fn.fnamemodify(fs.normalize(path), ":p")
-    local stat = uv.fs_stat(abs)
-    if not stat then
+    -- `fs_realpath` is the resolution the doc promises (`:p` leaves symlinks alone); it fails only
+    -- when the path does not exist, which is the nil case anyway.
+    local resolved = uv.fs_realpath(abs)
+    if not resolved then
         return nil
     end
     -- `:p` keeps a trailing slash on directories; normalise it away so table keys match.
-    return (abs:gsub("/$", ""))
+    return (resolved:gsub("/$", ""))
 end
 
 --- The first `n` lines of `path` — from the LOADED buffer when there is one (so an unsaved magic
@@ -586,6 +588,20 @@ function M.watch(root, target, log_dir)
     local artefact_dir = log_dir or base_dir
     local seen, out = {}, {}
 
+    -- The `.fls`/`.fdb_latexmk` are re-read only when one of them changed: the panel, the write hook
+    -- and `info` all ask for this set, and the cached copy used to be written and never read.
+    local fls = real(artefact_dir .. "/" .. jobname .. ".fls")
+    local fdb = real(artefact_dir .. "/" .. jobname .. ".fdb_latexmk")
+    local function mtime(path)
+        local st = path and uv.fs_stat(path) or nil
+        return st and (st.mtime.sec .. "." .. st.mtime.nsec .. ":" .. st.size) or "-"
+    end
+    local stamp = ("%s|%s|%s|%s"):format(tostring(fls), mtime(fls), tostring(fdb), mtime(fdb))
+    local project = state.project(root)
+    if project.watch and project.watch_stamp == stamp then
+        return project.watch
+    end
+
     --- Should `path` be watched? A TeX distribution's own files change when the distribution is
     --- upgraded, not while editing, and a GENERATED artefact (`.aux`, `.bbl`, …) is written BY the
     --- build — watching either would only cost rebuilds.
@@ -629,7 +645,6 @@ function M.watch(root, target, log_dir)
     end
 
     -- The `.fls` records what the ENGINE read: sources, classes, packages, images.
-    local fls = real(artefact_dir .. "/" .. jobname .. ".fls")
     for _, line in ipairs(fls and fn.readfile(fls) or {}) do
         add(line:match("^INPUT%s+(.+)$"))
     end
@@ -639,14 +654,14 @@ function M.watch(root, target, log_dir)
     -- `.fls` entirely. The two files are complementary, not one a fallback for the other. A source
     -- entry is an indented quoted path FOLLOWED by its mtime; an indented path with nothing after it
     -- is that rule's OUTPUT and is skipped.
-    local fdb = real(artefact_dir .. "/" .. jobname .. ".fdb_latexmk")
     for _, line in ipairs(fdb and fn.readfile(fdb) or {}) do
         add(line:match('^%s+"([^"]+)"%s+[%d%.]+'))
     end
 
     if #out > 0 then
         table.sort(out)
-        state.project(root).watch = out
+        project.watch = out
+        project.watch_stamp = stamp
         return out
     end
     -- No build has run yet, so the include graph is all we know.
