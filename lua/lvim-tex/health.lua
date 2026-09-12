@@ -671,6 +671,11 @@ end
 function M.check()
     local health = vim.health
     health.start("lvim-tex")
+    if vim.fn.has("nvim-0.12") == 1 then
+        health.ok("Neovim " .. tostring(vim.version()))
+    else
+        health.error("Neovim 0.12 or newer is required (the lvim-* ecosystem baseline)")
+    end
     check_builder(health)
     check_selection(health)
     check_grammars(health)

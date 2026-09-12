@@ -83,7 +83,7 @@ means, and where a position in the PDF maps back to in the source.
 
 ## Requirements
 
-- Neovim 0.11+
+- Neovim 0.12+
 - A TeX distribution providing `latexmk` (TeX Live, MacTeX, MiKTeX)
 - `lvim-utils` — the shared config merge and helpers
 - The `latex` and `bibtex` treesitter grammars, for the include graph (`lvim-ts`'s `ensure_installed`)

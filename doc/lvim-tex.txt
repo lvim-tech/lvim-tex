@@ -42,7 +42,7 @@ collection. Nothing is documented here that is not implemented.
 ==============================================================================
 2. REQUIREMENTS                                          *lvim-tex-requirements*
 
-    - Neovim 0.11+
+    - Neovim 0.12+
     - a TeX distribution providing `latexmk`
     - lvim-utils
     - the `latex` and `bibtex` treesitter grammars (for the include graph)
