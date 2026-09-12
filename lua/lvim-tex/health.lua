@@ -477,7 +477,10 @@ end
 ---@return nil
 local function check_editing(health)
     for _, name in ipairs({ "textobjects", "indents", "injections" }) do
-        if vim.treesitter.query.get("latex", name) then
+        -- `query.get` RAISES when the grammar itself is missing ("No parser for language"), which took
+        -- the whole health report down with it; the grammar section above already says it is missing.
+        local ok, query = pcall(vim.treesitter.query.get, "latex", name)
+        if ok and query then
             health.ok(("latex %s query resolves"):format(name))
         else
             health.warn(

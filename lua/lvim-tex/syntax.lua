@@ -29,6 +29,17 @@ local treesitter = vim.treesitter
 
 local M = {}
 
+--- The latex query `name`, or nil — also when the GRAMMAR itself is absent. `query.get` raises "No
+--- parser for language" then, and a TeX buffer's filetype (which is what `ts.is_latex` tests) says
+--- nothing about whether the parser is installed; a missing grammar must read as "no query", not
+--- as an error out of a FileType autocmd or the health report.
+---@param name string
+---@return vim.treesitter.Query?
+local function query(name)
+    local ok, q = pcall(treesitter.query.get, "latex", name)
+    return ok and q or nil
+end
+
 ---@type integer  the augroup for the per-buffer window hookup
 local augroup = api.nvim_create_augroup("LvimTexSyntax", { clear = true })
 
@@ -52,7 +63,7 @@ end
 ---@param buf integer
 ---@return boolean  true when the fold options were applied
 function M.fold(buf)
-    if not config.fold.enabled or not ts.is_latex(buf) or not treesitter.query.get("latex", "folds") then
+    if not config.fold.enabled or not ts.is_latex(buf) or not query("folds") then
         return false
     end
     for _, win in ipairs(fn.win_findbuf(buf)) do
@@ -71,7 +82,7 @@ function M.indent(buf)
     if not config.indent.enabled or not ts.is_latex(buf) then
         return false
     end
-    if not treesitter.query.get("latex", "indents") then
+    if not query("indents") then
         return false
     end
     if not pcall(require, "lvim-ts.core.indent") then
@@ -88,8 +99,8 @@ end
 --- since every part of it (the queries, the engine) can be absent.
 ---@return { fold: boolean, folds_query: boolean, indent: boolean, indents_query: boolean, engine: boolean }
 function M.report()
-    local indents = treesitter.query.get("latex", "indents") ~= nil
-    local folds = treesitter.query.get("latex", "folds") ~= nil
+    local indents = query("indents") ~= nil
+    local folds = query("folds") ~= nil
     local engine = (pcall(require, "lvim-ts.core.indent"))
     return {
         fold = config.fold.enabled and folds,
