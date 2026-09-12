@@ -180,7 +180,9 @@ function M.magic(path)
         -- prefix, so such a document silently compiled with the DEFAULT engine — and a preamble with
         -- fontspec then dies on "requires either XeTeX or LuaTeX", pointing at a file in the TeX
         -- distribution. The `TS-` prefix is stripped so both spellings mean the same thing here.
-        local key, value = line:match("^%s*%%+%s*!%s*TEX%s+([%a%-_]+)%s*=?%s*(.-)%s*$")
+        -- The word itself is matched in any case: TeXstudio writes `% !TeX root = …`, TeXShop and
+        -- LaTeX Workshop `% !TEX`, and the directive means the same thing whichever tool wrote it.
+        local key, value = line:match("^%s*%%+%s*!%s*[Tt][Ee][Xx]%s+([%a%-_]+)%s*=?%s*(.-)%s*$")
         if key then
             key = key:lower():gsub("^ts%-", "")
             if (key == "root" or key == "program") and value ~= "" then
