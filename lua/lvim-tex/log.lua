@@ -92,7 +92,9 @@ local function path_like(token)
     return token:match("^%./") ~= nil
         or token:match("^%.%./") ~= nil
         or token:match("^/") ~= nil
-        or token:match("^%a[%w_%-%.]*%.%a+$") ~= nil
+        -- An extension is at least two letters: `(i.e` / `(e.g` inside a message are prose, and a
+        -- one-letter "extension" pushed a phantom file onto the stack until the closing bracket.
+        or token:match("^%a[%w_%-%.]*%.%a%a+$") ~= nil
         or token:match("^[%w_%-%./]+%.%a%a%a?%a?$") ~= nil
 end
 
