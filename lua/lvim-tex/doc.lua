@@ -36,7 +36,7 @@ local fn = vim.fn
 local M = {}
 
 --- The pointer/separator glyph the whole ecosystem uses between the parts of one row.
-local ARROW = "➤"
+local ARROW = "󰅂"
 
 --- Include node types whose argument names a distribution file `texdoc` can document.
 ---@type table<string, boolean>

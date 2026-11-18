@@ -42,7 +42,7 @@ local fs = vim.fs
 local M = {}
 
 --- The pointer/separator glyph the whole ecosystem uses between the parts of one row.
-local ARROW = "➤"
+local ARROW = "󰅂"
 
 --- Node types whose text child IS a citation key.
 ---@type table<string, boolean>

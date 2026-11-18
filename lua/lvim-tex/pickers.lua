@@ -9,7 +9,7 @@
 --
 -- Presentation is the canonical `lvim-ui.select` — one themed, centered chooser, the same shape every
 -- other lvim-tech list wears. Rows are COLUMN-ALIGNED (key, then context, then the position), measured
--- in display cells rather than bytes, because every one of them carries a Nerd glyph; `➤` separates a
+-- in display cells rather than bytes, because every one of them carries a Nerd glyph; `󰅂` separates a
 -- row's parts, per the ecosystem's pointer canon.
 --
 -- The citation finder deliberately lists the BIBLIOGRAPHY, not the citations: the useful destination
@@ -33,7 +33,7 @@ local fs = vim.fs
 local M = {}
 
 --- The pointer/separator glyph the whole ecosystem uses between the parts of one row.
-local ARROW = "➤"
+local ARROW = "󰅂"
 
 --- Pad `text` to `width` DISPLAY columns (a Nerd glyph is one cell but several bytes, so byte padding
 --- would leave every column that carries one short).

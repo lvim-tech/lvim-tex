@@ -39,7 +39,7 @@ local fs = vim.fs
 local M = {}
 
 --- The pointer/separator glyph the whole ecosystem uses between the parts of one row.
-local ARROW = "➤"
+local ARROW = "󰅂"
 
 ---@class LvimTexCountSection
 ---@field label  string                                what was counted (a file name, or "Total")
