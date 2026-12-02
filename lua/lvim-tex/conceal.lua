@@ -36,11 +36,7 @@ local config = require("lvim-tex.config")
 local data = require("lvim-tex.conceal.data")
 local zone = require("lvim-tex.zone")
 
--- lvim-utils is a hard dependency of the ecosystem, but setup() must survive a broken install long
--- enough for `:checkhealth` to say so — the same stance lvim-tex's entry point takes. The fallback is
--- exact here and only here: every conceal map is a plain string-keyed table with no array in it, the
--- one case where a deep extend and the ecosystem's merge agree.
-local ok_utils, utils = pcall(require, "lvim-utils.utils")
+local utils = require("lvim-utils.utils")
 
 local M = {}
 
@@ -109,10 +105,7 @@ local function effective(group)
     if not user then
         return shipped
     end
-    if ok_utils and utils and utils.merge then
-        return utils.merge(shipped, user)
-    end
-    return vim.tbl_deep_extend("force", shipped, user)
+    return utils.merge(shipped, user)
 end
 
 --- Add one group's entries to the flat command lookup.

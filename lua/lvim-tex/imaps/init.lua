@@ -38,21 +38,10 @@ local BIBTEX_FILETYPES = { bib = true, bibtex = true }
 --- a toggle removes exactly its own and never a user's or another plugin's
 local installed = {}
 
---- The postfix module of lvim-snippets, or nil when it is not installed. Cross-plugin and optional:
---- lvim-tex works without it, with `:checkhealth` saying why the abbreviations do nothing.
----@return table?
-local function postfix()
-    local ok, mod = pcall(require, "lvim-snippets.postfix")
-    return ok and mod or nil
-end
-
---- The live rule list inside lvim-snippets' config, or nil when it is not installed.
----@return LvimSnippetsPostfixRule[]?
+--- The live rule list inside lvim-snippets' config.
+---@return LvimSnippetsPostfixRule[]
 local function rule_list()
-    local ok, cfg = pcall(require, "lvim-snippets.config")
-    if not ok then
-        return nil
-    end
+    local cfg = require("lvim-snippets.config")
     cfg.postfix = cfg.postfix or { enabled = true, rules = {} }
     cfg.postfix.rules = cfg.postfix.rules or {}
     return cfg.postfix.rules
@@ -174,7 +163,7 @@ end
 ---@return integer  how many were removed
 function M.unregister()
     local rules = rule_list()
-    if not rules or #installed == 0 then
+    if #installed == 0 then
         installed = {}
         return 0
     end
@@ -195,12 +184,12 @@ end
 
 --- Install the rules for the effective set, replacing whatever this plugin installed before (so
 --- `setup()`, `:LvimTex reload` and a config change all converge on the same state instead of
---- stacking duplicates). A no-op with `imaps.enabled = false`, and with lvim-snippets absent.
+--- stacking duplicates). A no-op with `imaps.enabled = false`.
 ---@return integer  how many rules are installed now
 function M.register()
     M.unregister()
     local rules = rule_list()
-    if not rules or not config.imaps.enabled then
+    if not config.imaps.enabled then
         return 0
     end
     for _, rule in ipairs(M.rules()) do
@@ -222,8 +211,8 @@ end
 --- Are the abbreviations on? Both halves have to be: ours registered, and the shared engine running.
 ---@return boolean enabled, boolean engine_on
 function M.enabled()
-    local ok, cfg = pcall(require, "lvim-snippets.config")
-    local engine_on = ok and cfg.postfix ~= nil and cfg.postfix.enabled == true
+    local cfg = require("lvim-snippets.config")
+    local engine_on = cfg.postfix ~= nil and cfg.postfix.enabled == true
     return config.imaps.enabled == true and #installed > 0, engine_on
 end
 
@@ -250,7 +239,7 @@ function M.stats()
         installed = #installed,
         enabled = config.imaps.enabled == true,
         engine = engine_on,
-        snippets = postfix() ~= nil,
+        snippets = require("lvim-snippets.postfix") ~= nil,
         leader = config.imaps.leader or "",
         shadowed = M.shadowed(set),
     }

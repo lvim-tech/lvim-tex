@@ -30,7 +30,7 @@ local insert = require("lvim-tex.insert")
 local imaps = require("lvim-tex.imaps")
 local tex_snippets = require("lvim-tex.snippets")
 
-local ok_utils, utils = pcall(require, "lvim-utils.utils")
+local utils = require("lvim-utils.utils")
 
 local api = vim.api
 local fn = vim.fn
@@ -637,15 +637,7 @@ end
 ---@param opts LvimTexConfig|table?
 ---@return nil
 function M.setup(opts)
-    if ok_utils and utils and utils.merge then
-        utils.merge(config, opts)
-    elseif opts then
-        -- lvim-utils is a hard dependency of the ecosystem; this branch only keeps a bare-bones
-        -- install usable long enough for :checkhealth to say what is missing.
-        for key, value in pairs(opts) do
-            config[key] = value
-        end
-    end
+    utils.merge(config, opts)
 
     augroup = api.nvim_create_augroup("LvimTex", { clear = true })
 

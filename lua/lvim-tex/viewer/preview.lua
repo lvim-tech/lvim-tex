@@ -50,13 +50,6 @@ M.supports = { inverse = true, reload = "push", status = true, forward = "quiet"
 ---@type "live"|"docs"|"platform"|"experimental"
 M.verified = "live"
 
---- The lvim-preview module, or nil when it is not installed.
----@return table?
-local function preview()
-    local ok, mod = pcall(require, "lvim-preview")
-    return ok and mod or nil
-end
-
 --- The artifact id for a project.
 ---@param ctx LvimTexViewCtx
 ---@return string
@@ -67,9 +60,6 @@ end
 --- Is this viewer usable?
 ---@return boolean ok, string? detail
 function M.available()
-    if not preview() then
-        return false, "lvim-preview is not installed"
-    end
     return true, nil
 end
 
@@ -77,8 +67,8 @@ end
 ---@param ctx LvimTexViewCtx
 ---@return table?
 local function handle(ctx)
-    local mod = preview()
-    if not mod or not mod.is_running() then
+    local mod = require("lvim-preview")
+    if not mod.is_running() then
         return nil
     end
     return mod.artifact(id_of(ctx))
@@ -93,10 +83,7 @@ end
 ---@param opts { no_browser: boolean? }?  `no_browser` re-registers without opening a tab (retarget)
 ---@return boolean ok, string? err
 function M.open(ctx, opts)
-    local mod = preview()
-    if not mod then
-        return false, "lvim-preview is not installed"
-    end
+    local mod = require("lvim-preview")
     local h, err = mod.register_artifact({
         id = id_of(ctx),
         path = ctx.pdf,
@@ -147,10 +134,6 @@ end
 ---@param ctx LvimTexViewCtx
 ---@return nil
 function M.retarget(ctx)
-    local mod = preview()
-    if not mod then
-        return
-    end
     M.open(ctx, { no_browser = true })
     M.reload(ctx)
 end

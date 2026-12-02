@@ -587,10 +587,7 @@ local function resolve_and_place(pdf, page, x, y, ticket, verify)
         --- Move the source to the answer, and record the exchange only if a window really moved.
         ---@return nil
         local function place()
-            local ok, scroll = pcall(require, "lvim-preview.scroll")
-            if not ok or type(scroll.place_source) ~= "function" then
-                return
-            end
+            local scroll = require("lvim-preview.scroll")
             -- Claim BEFORE moving: `winrestview` raises CursorMoved / WinScrolled, and the follow
             -- must find the viewer owning the link rather than answer it with a forward search.
             M.claim_link(pdf, "viewer")

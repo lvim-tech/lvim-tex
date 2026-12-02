@@ -67,12 +67,7 @@ end
 ---@param cb fun(value: string): nil
 ---@return nil
 local function prompt(title, default, cb)
-    local ok, ui = pcall(require, "lvim-ui")
-    if not ok or not ui.input then
-        notify("lvim-ui is required for this prompt", vim.log.levels.WARN)
-        return
-    end
-    ui.input({
+    require("lvim-ui").input({
         title = title,
         default = default,
         callback = function(confirmed, value)

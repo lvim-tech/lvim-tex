@@ -85,9 +85,7 @@ function M.indent(buf)
     if not query("indents") then
         return false
     end
-    if not pcall(require, "lvim-ts.core.indent") then
-        return false
-    end
+    require("lvim-ts.core.indent") -- the engine INDENTEXPR calls into
     vim.bo[buf].indentexpr = INDENTEXPR
     if config.indent.keys and config.indent.keys ~= "" then
         vim.bo[buf].indentkeys = config.indent.keys
@@ -101,7 +99,7 @@ end
 function M.report()
     local indents = query("indents") ~= nil
     local folds = query("folds") ~= nil
-    local engine = (pcall(require, "lvim-ts.core.indent"))
+    local engine = require("lvim-ts.core.indent") ~= nil
     return {
         fold = config.fold.enabled and folds,
         folds_query = folds,

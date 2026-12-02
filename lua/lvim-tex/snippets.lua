@@ -69,17 +69,13 @@ function M.file()
 end
 
 --- Register the collection with lvim-snippets. Idempotent (registering the same root twice is a
---- no-op there), a no-op with `snippets.enabled = false`, and silent when lvim-snippets is absent —
---- `:checkhealth lvim-tex` is where that is reported, not a startup message.
+--- no-op there) and a no-op with `snippets.enabled = false`.
 ---@return boolean registered, string? reason
 function M.register()
     if not config.snippets.enabled then
         return false, "snippets.enabled = false"
     end
-    local ok, snippets = pcall(require, "lvim-snippets")
-    if not ok or type(snippets.register_paths) ~= "function" then
-        return false, "lvim-snippets not installed (or too old for register_paths)"
-    end
+    local snippets = require("lvim-snippets")
     local path = M.dir()
     if not path then
         return false, "the shipped collection was not found on the runtimepath"
@@ -94,26 +90,22 @@ end
 ---@return { dir: string?, registered: boolean, reason: string?, records: integer, prefixes: string[] }
 function M.stats()
     local path = M.dir()
-    local registered, reason = false, nil
-    local ok, snippets = pcall(require, "lvim-snippets")
-    if ok and type(snippets.paths) == "function" and path then
+    local registered = false
+    local snippets = require("lvim-snippets")
+    if path then
         for _, root in ipairs(snippets.paths()) do
             if vim.fs.normalize(vim.fn.expand(root)) == path then
                 registered = true
             end
         end
-    elseif not ok then
-        reason = "lvim-snippets not installed"
     end
     local records, prefixes = 0, {}
-    if ok and type(snippets.get) == "function" then
-        for _, record in ipairs(snippets.get("tex")) do
-            records = records + 1
-            prefixes[#prefixes + 1] = record.prefix
-        end
+    for _, record in ipairs(snippets.get("tex")) do
+        records = records + 1
+        prefixes[#prefixes + 1] = record.prefix
     end
     table.sort(prefixes)
-    return { dir = path, registered = registered, reason = reason, records = records, prefixes = prefixes }
+    return { dir = path, registered = registered, records = records, prefixes = prefixes }
 end
 
 --- Called from the plugin's setup().
