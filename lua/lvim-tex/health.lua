@@ -437,6 +437,8 @@ local function check_synctex(health)
                     )
                 )
             end
+        elseif not require("lvim-tex").is_setup() then
+            health.info("setup() has not run yet — open a TeX buffer to check lvim-preview's inbound-message gate")
         else
             health.warn("lvim-preview's inbound-message gate is closed — the page cannot reach the editor", {
                 'add `artifact = { allow_client_messages = true }` to require("lvim-preview").setup()',
@@ -502,7 +504,9 @@ end
 ---@param health table
 ---@return nil
 local function check_editing(health)
-    for _, name in ipairs({ "textobjects", "indents", "injections" }) do
+    -- Without the grammar no query can resolve, and the grammar section already reports that.
+    local has_grammar = vim.treesitter.language.add("latex")
+    for _, name in ipairs(has_grammar and { "textobjects", "indents", "injections" } or {}) do
         -- `query.get` RAISES when the grammar itself is missing ("No parser for language"), which took
         -- the whole health report down with it; the grammar section above already says it is missing.
         local ok, query = pcall(vim.treesitter.query.get, "latex", name)
@@ -570,6 +574,8 @@ local function check_completion(health)
     local attached, name = completion.server(tex_buffer())
     if attached then
         health.ok(("%s is attached — cite, label, command, package, glossary and path completion"):format(name))
+    elseif not tex_buffer() then
+        health.info("open a TeX buffer to see whether the language server attaches")
     elseif completion.server_installed() then
         health.warn("texlab is installed but has not attached to the TeX buffer — completion will be empty", {
             "open a .tex file; lvim-lang's latex provider starts texlab on FileType",
@@ -668,6 +674,8 @@ local function check_imaps(health)
                 collection.records
             )
         )
+    elseif not require("lvim-tex").is_setup() then
+        health.info("the shipped snippet collection is registered by setup(), which has not run yet")
     else
         health.warn(("the shipped snippet collection is not registered: %s"):format(collection.reason or "unknown"), {
             "it registers itself from setup(); check that lvim-snippets is up to date",
@@ -680,6 +688,9 @@ end
 function M.check()
     local health = vim.health
     health.start("lvim-tex")
+    if not require("lvim-tex").is_setup() then
+        health.info("setup() has not run yet (it runs when a TeX buffer opens) — the settings below are the defaults")
+    end
     if vim.fn.has("nvim-0.12") == 1 then
         health.ok("Neovim " .. tostring(vim.version()))
     else

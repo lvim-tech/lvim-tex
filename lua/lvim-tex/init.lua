@@ -800,4 +800,10 @@ function M.setup(opts)
     end
 end
 
+--- Whether setup() has run. Health asks: a lazy-loaded plugin reports defaults until a TeX buffer opens.
+---@return boolean
+function M.is_setup()
+    return augroup ~= nil
+end
+
 return M

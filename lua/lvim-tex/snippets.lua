@@ -94,7 +94,7 @@ function M.stats()
     local snippets = require("lvim-snippets")
     if path then
         for _, root in ipairs(snippets.paths()) do
-            if vim.fs.normalize(vim.fn.expand(root)) == path then
+            if vim.fs.normalize(vim.fn.expand(root, true)) == path then
                 registered = true
             end
         end
