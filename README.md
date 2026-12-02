@@ -86,8 +86,13 @@ means, and where a position in the PDF maps back to in the source.
 - Neovim 0.12+
 - A TeX distribution providing `latexmk` (TeX Live, MacTeX, MiKTeX)
 - `lvim-utils` — the shared config merge and helpers
+- `lvim-ui` — the panels, menus and prompts
+- `lvim-preview` — the default PDF viewer page and the inverse-search link
+- `lvim-snippets` — the maths abbreviations and the snippet collection
+- `lvim-ts` — the query indent engine and the grammars
 - The `latex` and `bibtex` treesitter grammars, for the include graph (`lvim-ts`'s `ensure_installed`)
-- Optional: `lvim-lang`, whose latex provider wires texlab and latexindent
+- Optional: `lvim-lang`, whose latex provider wires texlab and latexindent; `lvim-cmp`, for the completion gap-fill source;
+  `lvim-hud`, for the statusline chrome
 
 `:checkhealth lvim-tex` reports each of these, plus the project the current buffer belongs to.
 
@@ -96,10 +101,20 @@ means, and where a position in the PDF maps back to in the source.
 With **lvim-installer**, or with Neovim's native `vim.pack`:
 
 ```lua
-vim.pack.add({ "https://github.com/lvim-tech/lvim-tex" })
+vim.pack.add({
+    "https://github.com/lvim-tech/lvim-utils",
+    "https://github.com/lvim-tech/lvim-ui",
+    "https://github.com/lvim-tech/lvim-preview",
+    "https://github.com/lvim-tech/lvim-snippets",
+    "https://github.com/lvim-tech/lvim-pkg",
+    "https://github.com/lvim-tech/lvim-ts",
+    "https://github.com/lvim-tech/lvim-tex",
+})
 
 require("lvim-tex").setup({})
 ```
+
+lvim-pack installs the required plugins by itself (from `lua/lvim-tex/pack.lua`); with any other manager list them as above.
 
 ## Commands
 

@@ -270,7 +270,7 @@ return {
     -- lvim-ts's. `keys` is the 'indentkeys' value — the `0=\end`-style entries are what make a
     -- closing line pull back onto its opener AS IT IS TYPED, not only under `=`.
     -- `enabled = false` means lvim-tex leaves 'indentexpr' alone; lvim-ts applies the same query on
-    -- its own when installed, and turning THAT off is lvim-ts's own option.
+    -- its own, and turning THAT off is lvim-ts's own option.
     indent = {
         enabled = true,
         keys = "!^F,o,O,0{,0},0],0=\\end,0=\\right,0=\\item,0=\\bibitem",

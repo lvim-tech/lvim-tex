@@ -44,18 +44,29 @@ collection. Nothing is documented here that is not implemented.
 
     - Neovim 0.12+
     - a TeX distribution providing `latexmk`
-    - lvim-utils
+    - lvim-utils, lvim-ui, lvim-preview, lvim-snippets, lvim-ts
     - the `latex` and `bibtex` treesitter grammars (for the include graph)
-    - optional: lvim-lang, whose latex provider owns the LSP wiring
+    - optional: lvim-lang, whose latex provider owns the LSP wiring; lvim-cmp
+      (completion gap-fill); lvim-hud (statusline chrome)
 
 ==============================================================================
 3. SETUP                                                        *lvim-tex-setup*
 
 Install with lvim-installer, or with Neovim's native |vim.pack|: >lua
-    vim.pack.add({ "https://github.com/lvim-tech/lvim-tex" })
+    vim.pack.add({
+        "https://github.com/lvim-tech/lvim-utils",
+        "https://github.com/lvim-tech/lvim-ui",
+        "https://github.com/lvim-tech/lvim-preview",
+        "https://github.com/lvim-tech/lvim-snippets",
+        "https://github.com/lvim-tech/lvim-pkg",
+        "https://github.com/lvim-tech/lvim-ts",
+        "https://github.com/lvim-tech/lvim-tex",
+    })
 
     require("lvim-tex").setup({})
 <
+lvim-pack installs the required plugins by itself (from lua/lvim-tex/pack.lua);
+with any other manager list them yourself.
 `setup()` merges your options into the live configuration in place, so every
 reader of `require("lvim-tex.config")` sees the effective values.
 
@@ -294,7 +305,7 @@ Both are DELEGATED. The folds come from the latex query bundle through
 The indent runs the `indents.scm` this plugin ships inside lvim-ts's query
 engine; `indent.keys` is the 'indentkeys' value that re-indents a `\end{…}` as
 it is typed. `indent.enabled = false` means lvim-tex leaves 'indentexpr' alone —
-lvim-ts applies the same query on its own when it is installed, and turning THAT
+lvim-ts applies the same query on its own, and turning THAT
 off is lvim-ts's option, not this one.
 
 lvim-tex also registers the `tex`/`plaintex` → `latex` and `bib` → `bibtex`

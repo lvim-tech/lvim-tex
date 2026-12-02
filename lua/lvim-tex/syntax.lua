@@ -15,7 +15,7 @@
 --     user asks with `=`, so typing `\end{…}` would never pull back onto its `\begin{…}`.
 --
 -- `indent.enabled = false` means "lvim-tex does not touch 'indentexpr'". It does not un-set what
--- another plugin set — lvim-ts applies the same query on its own when it is installed, and that is
+-- another plugin set — lvim-ts applies the same query on its own, and that is
 -- lvim-ts's own option to turn off; fighting it after the fact would be a patch, not a gate.
 --
 ---@module "lvim-tex.syntax"

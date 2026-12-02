@@ -25,6 +25,28 @@ local M = {}
 ---@type string[]
 local GRAMMARS = { "latex", "bibtex" }
 
+--- The required plugins. Returns false (after reporting each) when one is missing.
+---@param health table
+---@return boolean
+local function check_deps(health)
+    local complete = true
+    for _, dep in ipairs({
+        { "lvim-utils.utils", "lvim-utils" },
+        { "lvim-ui", "lvim-ui" },
+        { "lvim-preview", "lvim-preview" },
+        { "lvim-snippets", "lvim-snippets" },
+        { "lvim-ts.core.indent", "lvim-ts" },
+    }) do
+        if pcall(require, dep[1]) then
+            health.ok(dep[2] .. " found")
+        else
+            complete = false
+            health.error(dep[2] .. " not found — lvim-tex requires it")
+        end
+    end
+    return complete
+end
+
 --- Report the active builder and whether its binary exists.
 ---@param health table
 ---@return nil
@@ -372,8 +394,8 @@ local function check_synctex(health)
     -- Our own page reaches the editor over lvim-preview's websocket, behind ITS gate. That gate is a
     -- setting in lvim-preview's config, and this plugin does not write another plugin's config — so
     -- health prints the line instead.
-    local ok_preview, prev_config = pcall(require, "lvim-preview.config")
-    if ok_preview and type(prev_config) == "table" then
+    local prev_config = require("lvim-preview.config")
+    if type(prev_config) == "table" then
         local back = config.synctex.follow_back or {}
         if prev_config.artifact and prev_config.artifact.allow_client_messages then
             health.ok("lvim-preview accepts inbound messages — ctrl-click in the page jumps here")
@@ -476,7 +498,7 @@ local function check_navigation(health)
 end
 
 --- The editing half (E1-E7, S6-S8): the queries this plugin ships have to RESOLVE (they live under
---- `after/`, which is a runtimepath entry of its own), and the query indent needs lvim-ts's engine.
+--- `after/`, which is a runtimepath entry of its own); the query indent runs in lvim-ts's engine.
 ---@param health table
 ---@return nil
 local function check_editing(health)
@@ -500,13 +522,7 @@ local function check_editing(health)
     else
         health.warn("the latex folds query is missing — folding cannot be enabled")
     end
-    if report.engine then
-        health.ok(("indent: %s (query + lvim-ts engine)"):format(report.indent and "on" or "off"))
-    else
-        health.warn("lvim-ts is not available — the shipped indents query has no engine to run in", {
-            "install lvim-ts; without it 'indentexpr' falls back to Neovim's own tex indent",
-        })
-    end
+    health.ok(("indent: %s (query + lvim-ts engine)"):format(report.indent and "on" or "off"))
     health.ok(("matching-pair highlight: %s"):format(config.matchparen.enabled and "on" or "off"))
 end
 
@@ -564,7 +580,7 @@ local function check_completion(health)
         return
     end
     if not pcall(require, "lvim-cmp") then
-        health.info("lvim-cmp is not installed — the gap-fill source has nowhere to register")
+        health.info("lvim-cmp is not installed — the gap-fill source has nowhere to register (optional)")
         return
     end
     local served = completion.served()
@@ -612,21 +628,14 @@ end
 
 --- The maths abbreviations (E9) and the shipped snippet collection (E10). Both live in lvim-snippets
 --- — the rules as postfix rules, the collection as a registered root — so "why does nothing expand"
---- has four separate answers, and this separates them: no lvim-snippets, its postfix engine off,
+--- has three separate answers, and this separates them: its postfix engine off,
 --- `imaps.enabled = false`, or a trigger shadowed by a shorter one.
 ---@param health table
 ---@return nil
 local function check_imaps(health)
     local imaps = require("lvim-tex.imaps")
     local stats = imaps.stats()
-    if not stats.snippets then
-        health.warn(
-            "lvim-snippets is not installed — the maths abbreviations and the snippet collection do nothing",
-            {
-                "install lvim-snippets (it owns the expansion engine; lvim-tex only registers into it)",
-            }
-        )
-    elseif not stats.enabled then
+    if not stats.enabled then
         health.info(
             ("imaps.enabled = false — %d abbreviations ready, `:LvimTex imaps` lists them"):format(stats.total)
         )
@@ -661,7 +670,7 @@ local function check_imaps(health)
         )
     else
         health.warn(("the shipped snippet collection is not registered: %s"):format(collection.reason or "unknown"), {
-            "it registers itself from setup(); check that lvim-snippets is installed and up to date",
+            "it registers itself from setup(); check that lvim-snippets is up to date",
         })
     end
 end
@@ -675,6 +684,10 @@ function M.check()
         health.ok("Neovim " .. tostring(vim.version()))
     else
         health.error("Neovim 0.12 or newer is required (the lvim-* ecosystem baseline)")
+    end
+    -- The sections below load modules that need the required plugins.
+    if not check_deps(health) then
+        return
     end
     check_builder(health)
     check_selection(health)
@@ -691,6 +704,9 @@ function M.check()
     health.start("lvim-tex: viewers")
     check_viewers(health)
     check_synctex(health)
+    if not pcall(require, "lvim-hud.chrome.parts") then
+        health.info("lvim-hud not found — no statusline chrome integration (optional)")
+    end
     health.start("lvim-tex: project")
     check_project(health)
 end
