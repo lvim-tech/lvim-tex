@@ -795,7 +795,7 @@ bibliography is not reported as an empty bibtex entry.
 :LvimTex files          Find a file in the project.
 :LvimTex labels         Find a `\label` in the project.
 :LvimTex cites          Find a citation in the project.
-:LvimTex imaps [on|off|toggle]
+:LvimTex imaps `[on|off|toggle]`
                         List the maths abbreviations, or switch them
                         (|lvim-tex-imaps|).
 :LvimTex cite [key]     Citation actions for a key (|lvim-tex-cite-menu|).
@@ -916,7 +916,7 @@ completion      `enabled`, `priority`, `fallback_for`, `trigger_chars`,
                 `commands`, `glossary_definitions`, `glossary_loaders`
                 (|lvim-tex-completion|).
 filetypes       Filetypes lvim-tex attaches to.
-notify          Emit |vim.notify| lines for lifecycle events.
+notify          Emit |vim.notify()| lines for lifecycle events.
 output_lines    Trailing raw-output lines kept per project.
 keys            `prefix` plus one suffix per action (see |lvim-tex-keymaps|).
 icons           Nerd Font glyphs; all defaults are single-width.
